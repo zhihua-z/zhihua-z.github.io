@@ -82,6 +82,7 @@ body {
   fill: none; stroke: var(--fg3); stroke-width: 1; stroke-dasharray: 2 6;
   opacity: .55;
 }
+#lines path.orbit { stroke-dasharray: 1 10; stroke-linecap: round; opacity: .4; }
 
 #hero {
   position: absolute; left: 50%; top: 50%;
@@ -155,15 +156,20 @@ body {
 .star.go .ring { animation: ring 700ms var(--glide); }
 
 .star .label {
+  --lt: translateY(-50%);
   position: absolute; top: 50%;
   left: 28px;
-  transform: translateY(-50%) scale(.9);
+  transform: var(--lt) scale(.9);
   transform-origin: left center;
   width: max-content; max-width: min(260px, 42vw);
   opacity: .7;
   transition: opacity 320ms var(--ease), transform 480ms var(--glide);
 }
 .star.left .label { left: auto; right: 28px; text-align: right; transform-origin: right center; }
+/* outer-ring stars sit on the centre line, so their labels hang below / above them */
+.star.below .label, .star.above .label { --lt: translateX(-50%); left: 0; text-align: center; }
+.star.below .label { top: 26px; transform-origin: top center; }
+.star.above .label { top: auto; bottom: 26px; transform-origin: bottom center; }
 .star .num {
   display: block;
   font-size: 12px; color: var(--fg3); letter-spacing: .08em;
@@ -187,7 +193,7 @@ body {
     0 0 90px 30px color-mix(in srgb, var(--accent) 40%, transparent);
 }
 .star:hover .spark, .star:focus-visible .spark, .star.armed .spark { transform: scale(1.7); opacity: 1; }
-.star:hover .label, .star:focus-visible .label, .star.armed .label { opacity: 1; transform: translateY(-50%) scale(1); }
+.star:hover .label, .star:focus-visible .label, .star.armed .label { opacity: 1; transform: var(--lt) scale(1); }
 .star:hover .go-hint, .star:focus-visible .go-hint, .star.armed .go-hint { opacity: 1; transform: none; }
 .star:active .core { transform: scale(1.2); }
 
@@ -196,13 +202,18 @@ body {
 #s2, #g2 { --x: 83%; --y: 26%; --d: -1.2s; }
 #s3, #g3 { --x: 80%; --y: 77%; --d: -2.1s; }
 #s4, #g4 { --x: 21%; --y: 75%; --d: -.6s; }
+/* outer ring */
+#s5, #g5 { --x: 50%; --y: 10%; --d: -1.7s; }
+#s6, #g6 { --x: 50%; --y: 90%; --d: -2.8s; }
 
 /* tall / narrow screens */
 @media (max-width: 720px), (max-aspect-ratio: 4/5) {
-  #s1, #g1 { --x: 14%; --y: 16%; }
-  #s2, #g2 { --x: 86%; --y: 29%; }
-  #s3, #g3 { --x: 86%; --y: 72%; }
-  #s4, #g4 { --x: 14%; --y: 85%; }
+  #s1, #g1 { --x: 14%; --y: 24%; }
+  #s2, #g2 { --x: 86%; --y: 35%; }
+  #s3, #g3 { --x: 86%; --y: 65%; }
+  #s4, #g4 { --x: 14%; --y: 74%; }
+  #s5, #g5 { --x: 50%; --y: 8%; }
+  #s6, #g6 { --x: 50%; --y: 89%; }
   .star .title { font-size: 17px; }
   .star .desc { font-size: 13px; }
   .star .label { max-width: 58vw; }
@@ -281,7 +292,7 @@ body.touched #hint { opacity: 0; transform: translateY(12px); }
 <!-- Beneath the mist -->
 <div id="sky">
   <canvas id="dust" aria-hidden="true"></canvas>
-  <svg id="lines" aria-hidden="true"><path id="linePath" d=""/></svg>
+  <svg id="lines" aria-hidden="true"><path id="orbitPath" class="orbit" d=""/><path id="linePath" d=""/></svg>
 
   <header id="hero">
     <span class="kicker">heizi.app</span>
@@ -327,17 +338,35 @@ body.touched #hint { opacity: 0; transform: translateY(12px); }
         <span class="go-hint">Open ↗</span>
       </span>
     </a>
+    <a class="star below" id="s5" href="https://share.gemini.google/Sjj7QJx4DsBJ" target="_blank" rel="noopener">
+      <span class="hit"></span><span class="spark"></span><span class="core"></span><span class="ring"></span>
+      <span class="label">
+        <span class="num">05</span>
+        <span class="title">Hongbo's English</span>
+        <span class="desc">English learning website</span>
+        <span class="go-hint">Open ↗</span>
+      </span>
+    </a>
+    <a class="star above" id="s6" href="https://gemini.google.com/share/5084a3f1b75744b9f1aaecf21961f051" target="_blank" rel="noopener">
+      <span class="hit"></span><span class="spark"></span><span class="core"></span><span class="ring"></span>
+      <span class="label">
+        <span class="num">06</span>
+        <span class="title">Zhiyan's English</span>
+        <span class="desc">English learning website</span>
+        <span class="go-hint">Open ↗</span>
+      </span>
+    </a>
   </nav>
 </div>
 
 <!-- The mist -->
 <canvas id="mist" aria-hidden="true"></canvas>
 <div id="mistFallback" aria-hidden="true"></div>
-<div id="glints" aria-hidden="true"><i id="g1"></i><i id="g2"></i><i id="g3"></i><i id="g4"></i></div>
+<div id="glints" aria-hidden="true"><i id="g1"></i><i id="g2"></i><i id="g3"></i><i id="g4"></i><i id="g5"></i><i id="g6"></i></div>
 
 <!-- Above the mist -->
 <div id="topbar">
-  <span id="found">stars found <em id="foundN">0</em> / 4</span>
+  <span id="found">stars found <em id="foundN">0</em> / 6</span>
   <span id="clock">--:--</span>
 </div>
 <div id="hint" class="glass">
@@ -394,8 +423,13 @@ body.touched #hint { opacity: 0; transform: translateY(12px); }
       return { x: r.left, y: r.top, lx: l.left + l.width / 2, ly: l.top + l.height / 2 };
     });
     lines.setAttribute("viewBox", `0 0 ${innerWidth} ${innerHeight}`);
-    const p = starPos;
-    // gentle curved loop through the four stars
+    const p = starPos.slice(0, 4);
+    // outer orbit: an ellipse through the two outer-ring stars
+    const cx0 = innerWidth / 2, cy0 = innerHeight / 2;
+    const ry = cy0 - starPos[4].y, rx = innerWidth * 0.47;
+    document.getElementById("orbitPath").setAttribute("d",
+      `M${cx0 - rx},${cy0} A${rx},${ry} 0 1 0 ${cx0 + rx},${cy0} A${rx},${ry} 0 1 0 ${cx0 - rx},${cy0}`);
+    // gentle curved loop through the four inner stars
     let d = `M${p[0].x},${p[0].y}`;
     for (let i = 1; i <= p.length; i++) {
       const a = p[i - 1], b = p[i % p.length];
